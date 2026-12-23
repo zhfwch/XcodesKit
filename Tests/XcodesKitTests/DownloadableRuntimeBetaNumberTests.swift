@@ -34,6 +34,34 @@ final class DownloadableRuntimeBetaNumberTests: XCTestCase {
         XCTAssertEqual(runtime.visibleIdentifier, "iOS 27.0")
     }
 
+    func testStableWatchOSRuntimeIgnoresBetaLikeUUIDGroup() {
+        let runtime = DownloadableRuntime(
+            category: .simulator,
+            simulatorVersion: .init(buildUpdate: "24S308", version: "27.3"),
+            source: nil,
+            architectures: [.arm64],
+            dictionaryVersion: 2,
+            contentType: .cryptexDiskImage,
+            platform: .watchOS,
+            identifier: "8247bc44-46aa-572a-b761-ae856455c9d9",
+            version: "27.3.0.0",
+            fileSize: 3_959_482_880,
+            hostRequirements: nil,
+            name: "watchOS 27.3 Simulator Runtime",
+            authentication: nil
+        )
+
+        XCTAssertNil(runtime.betaNumber)
+        XCTAssertEqual(runtime.visibleIdentifier, "watchOS 27.3")
+    }
+
+    func testBetaLikeUUIDGroupDoesNotOverrideBetaInName() {
+        let runtime = Self.runtime(identifier: "0218a56d-df74-59c7-b123-7cb21db4a45b")
+
+        XCTAssertEqual(runtime.betaNumber, 6)
+        XCTAssertEqual(runtime.visibleIdentifier, "iOS 27.0-beta6")
+    }
+
     func testLegacyStructuredIdentifierStillProvidesBetaNumber() {
         let runtime = Self.runtime(
             identifier: "com.apple.dmg.iPhoneSimulatorSDK27_0_b3_1",

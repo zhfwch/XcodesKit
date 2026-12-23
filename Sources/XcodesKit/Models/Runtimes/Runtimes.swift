@@ -74,11 +74,11 @@ public struct DownloadableRuntime: Codable, Identifiable, Hashable, Sendable {
     }
 
     private var legacyIdentifierBetaNumber: Int? {
+        // A UUID group like "-b761-" in the watchOS 27.3 runtime can look like a beta seed.
+        guard UUID(uuidString: identifier) == nil else { return nil }
+
         // Apple's older runtime identifiers encoded the beta seed as a distinct component,
         // for example `com.apple.dmg.iPhoneSimulatorSDK27_0_b3_1`.
-        //
-        // Newer runtimes can use UUID identifiers. Keep the match delimiter-bound so a
-        // random UUID fragment such as `7cb21db4a45b` is not misread as beta 21.
         enum Regex {
             static let shared = try! NSRegularExpression(
                 pattern: "(?:^|[_-])b([0-9]+)(?:[_-]|$)",
